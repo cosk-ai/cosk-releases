@@ -2,6 +2,17 @@
   "schemaVersion": 2,
   "entries": [
     {
+      "appVersion": "26.1120.50957",
+      "appBuild": "30866",
+      "sdkVersion": "3.35.1",
+      "contractVersion": 2,
+      "path": "26.1120.50957/30866/3.35.1/defaults.json",
+      "sha256": "371201d9a0094620d210f178a75b2f9090aa0a02eac1375d8458c97dd572344f",
+      "capturedAt": "2026-11-29T13:51:42Z",
+      "expiresAt": "9999-12-31T23:59:59Z",
+      "forwardCompatible": true
+    },
+    {
       "appVersion": "26.1103.60933",
       "appBuild": "25894",
       "sdkVersion": "3.35.1",
