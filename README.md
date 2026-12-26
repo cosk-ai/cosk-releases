@@ -27,7 +27,8 @@ cosk-releases/
 ```
 
 产品仓库只提供内容（如 coskey 的 `src/resources/model-catalog/*.json`）；清单与索引
-在本仓生成、由本仓推双平台并部署到 cosk.ai，产品仓库不重复实现该逻辑。
+在本仓生成、由本仓推 GitHub / Gitee 双平台并部署到官网，产品仓库不重复实现该逻辑。
+官网过渡期由脚本默认同时发布旧站 `www.cosk.ai` 与新站 `www.coskai.cn`。
 
 清单提交在仓库树中（不作为 release 附件）；两份清单仅产物 URL 主机名不同，
 与所在镜像对应。

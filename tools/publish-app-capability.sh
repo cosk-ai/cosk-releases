@@ -21,6 +21,9 @@
 #   --sign       生成本地 index.json 并签名，不提交、不推送、不部署
 #   --publish    生成、签名、提交、双推、部署并回读核对
 #
+# 部署默认同时覆盖旧官网 cosk-site (www.cosk.ai) 与新官网 coskai-cn (www.coskai.cn)；
+# 传 --host/--root/--domain 时只部署指定单站。
+#
 # 索引策略：
 #   - 只读取 <appVersion>/<appBuild>/<sdkVersion>/defaults.json；
 #   - 按 appVersion 数值倒序，保留最近 20 个应用版本；
@@ -41,6 +44,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$ROOT/tools/lib/site-targets.sh"
 CAP="$ROOT/coskey/app-capability/statsig"
 INDEX="$CAP/index.json"
 SIG="$CAP/index.json.sig"
@@ -48,6 +52,10 @@ SIG="$CAP/index.json.sig"
 GITHUB_REMOTE="${GITHUB_REMOTE:-origin}"
 GITEE_REMOTE="${GITEE_REMOTE:-gitee}"
 BRANCH="${BRANCH:-main}"
+SINGLE_TARGET=0
+if [ "${SITE_HOST+x}" = x ] || [ "${SITE_ROOT+x}" = x ] || [ "${DOMAIN+x}" = x ]; then
+  SINGLE_TARGET=1
+fi
 SITE_HOST="${SITE_HOST:-cosk-site}"
 SITE_ROOT="${SITE_ROOT:-/opt/cosk/cosk-site}"
 DOMAIN="${DOMAIN:-www.cosk.ai}"
@@ -91,9 +99,9 @@ while [ $# -gt 0 ]; do
     --github-remote) GITHUB_REMOTE="${2:-}"; shift ;;
     --gitee-remote) GITEE_REMOTE="${2:-}"; shift ;;
     --branch) BRANCH="${2:-}"; shift ;;
-    --host) SITE_HOST="${2:-}"; shift ;;
-    --root) SITE_ROOT="${2:-}"; shift ;;
-    --domain) DOMAIN="${2:-}"; shift ;;
+    --host) SITE_HOST="${2:-}"; SINGLE_TARGET=1; shift ;;
+    --root) SITE_ROOT="${2:-}"; SINGLE_TARGET=1; shift ;;
+    --domain) DOMAIN="${2:-}"; SINGLE_TARGET=1; shift ;;
     -h|--help)
       awk 'NR > 1 { if (/^#/) { sub(/^# ?/, ""); print; next } exit }' "$0"
       exit 0
@@ -748,54 +756,58 @@ if [ "$NO_DEPLOY" = 1 ]; then
   exit 0
 fi
 
-INCOMING="$SITE_ROOT/data/releases/.incoming/coskey-app-capability"
-REL="$SITE_ROOT/data/releases/coskey/app-capability/statsig"
-say "部署 → $SITE_HOST:$REL"
-ssh_ "set -e
-  mkdir -p '$SITE_ROOT/data/releases/.incoming'
-  rm -rf '$INCOMING'
-  mkdir -p '$INCOMING'" || die "ssh 准备中转目录失败：$SITE_HOST"
-COPYFILE_DISABLE=1 tar -cz --no-xattrs -C "$CAP" . | ssh_ "tar -xz -C '$INCOMING'" \
-  || die "传输失败（ssh 或服务器侧 tar 报错）"
-ssh_ "set -e
-  cd '$INCOMING'
-  [ -f index.json ] || { echo '中转目录缺少 index.json' >&2; exit 1; }
-  [ -f index.json.sig ] || { echo '中转目录缺少 index.json.sig' >&2; exit 1; }
-  mkdir -p '$REL'
-  # 版本目录先落地，索引和签名最后替换，避免线上读到半套内容。
-  # 合并而不是删除整个 appVersion 目录，避免本次 tar 未包含的旧 build/sdk
-  # 被误删，给仍在使用 schema 2 的旧客户端保留可达文件。
-  for d in */; do
-    [ -d \"\$d\" ] || continue
-    name=\${d%/}
-    mkdir -p '$REL'/\$name
-    cp -a \"\$d\". '$REL'/\$name/
+TARGETS=$(site_target_lines "$SINGLE_TARGET" "$SITE_HOST" "$SITE_ROOT" "$DOMAIN")
+while IFS='|' read -r SITE_HOST SITE_ROOT DOMAIN <&3; do
+  [ -n "$SITE_HOST" ] || continue
+  INCOMING="$SITE_ROOT/data/releases/.incoming/coskey-app-capability"
+  REL="$SITE_ROOT/data/releases/coskey/app-capability/statsig"
+  say "部署 → $SITE_HOST:$REL"
+  ssh_ "set -e
+    mkdir -p '$SITE_ROOT/data/releases/.incoming'
+    rm -rf '$INCOMING'
+    mkdir -p '$INCOMING'" || die "ssh 准备中转目录失败：$SITE_HOST"
+  COPYFILE_DISABLE=1 tar -cz --no-xattrs -C "$CAP" . | ssh_ "tar -xz -C '$INCOMING'" \
+    || die "传输失败（ssh 或服务器侧 tar 报错）"
+  ssh_ "set -e
+    cd '$INCOMING'
+    [ -f index.json ] || { echo '中转目录缺少 index.json' >&2; exit 1; }
+    [ -f index.json.sig ] || { echo '中转目录缺少 index.json.sig' >&2; exit 1; }
+    mkdir -p '$REL'
+    # 版本目录先落地，索引和签名最后替换，避免线上读到半套内容。
+    # 合并而不是删除整个 appVersion 目录，避免本次 tar 未包含的旧 build/sdk
+    # 被误删，给仍在使用 schema 2 的旧客户端保留可达文件。
+    for d in */; do
+      [ -d \"\$d\" ] || continue
+      name=\${d%/}
+      mkdir -p '$REL'/\$name
+      cp -a \"\$d\". '$REL'/\$name/
+    done
+    mv -f index.json '$REL'/index.json
+    mv -f index.json.sig '$REL'/index.json.sig
+    rm -rf '$INCOMING'
+    find '$REL' -type d -exec chmod 755 {} +
+    find '$REL' -type f -exec chmod 644 {} +" \
+    || die "部署落地失败：$SITE_HOST 的中转目录 $INCOMING 可能仍在，线上索引未替换"
+
+  say "回读核对 → $DOMAIN"
+  for rel in index.json index.json.sig; do
+    got=$(curl -fsSL --max-time 20 "https://$DOMAIN/data/app/coskey/app-capability/statsig/$rel" \
+      | hash_stdin) || die "回读失败：$rel"
+    want=$(hash_stdin < "$CAP/$rel")
+    [ "$got" = "$want" ] || die "回读不一致：$rel"
+    say "  $rel ✓"
   done
-  mv -f index.json '$REL'/index.json
-  mv -f index.json.sig '$REL'/index.json.sig
-  rm -rf '$INCOMING'
-  find '$REL' -type d -exec chmod 755 {} +
-  find '$REL' -type f -exec chmod 644 {} +" \
-  || die "部署落地失败：中转目录 $INCOMING 可能仍在，线上索引未替换"
 
-say "回读核对"
-for rel in index.json index.json.sig; do
-  got=$(curl -fsSL --max-time 20 "https://$DOMAIN/data/app/coskey/app-capability/statsig/$rel" \
-    | hash_stdin) || die "回读失败：$rel"
-  want=$(hash_stdin < "$CAP/$rel")
-  [ "$got" = "$want" ] || die "回读不一致：$rel"
-  say "  $rel ✓"
-done
+  while IFS= read -r rel; do
+    url="https://$DOMAIN/data/app/coskey/app-capability/statsig/$rel"
+    got=$(curl -fsSL --max-time 20 "$url" | hash_stdin) \
+      || die "回读失败：$rel"
+    want=$(hash_stdin < "$CAP/$rel")
+    [ "$got" = "$want" ] || die "回读不一致：$rel"
+    say "  $rel ✓"
+  done < <(cd "$CAP" && find . -type f -name defaults.json | sed 's|^\./||' | sort)
 
-while IFS= read -r rel; do
-  url="https://$DOMAIN/data/app/coskey/app-capability/statsig/$rel"
-  got=$(curl -fsSL --max-time 20 "$url" | hash_stdin) \
-    || die "回读失败：$rel"
-  want=$(hash_stdin < "$CAP/$rel")
-  [ "$got" = "$want" ] || die "回读不一致：$rel"
-  say "  $rel ✓"
-done < <(cd "$CAP" && find . -type f -name defaults.json | sed 's|^\./||' | sort)
-
-say "发布完成"
-echo "  index: https://$DOMAIN/data/app/coskey/app-capability/statsig/index.json"
-echo "  signature: https://$DOMAIN/data/app/coskey/app-capability/statsig/index.json.sig"
+  say "部署完成 → $DOMAIN"
+done 3<<EOF
+$TARGETS
+EOF

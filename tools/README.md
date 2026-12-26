@@ -1,7 +1,20 @@
 # tools
 
 发布仓侧的操作脚本。**产品仓库不重复实现这里的逻辑**：清单/索引在本仓生成，
-由本仓推双平台并部署到 cosk.ai，产品仓库只提供内容与文档指引。
+由本仓推 GitHub / Gitee 双平台并部署到官网，产品仓库只提供内容与文档指引。
+
+## 过渡期双站发布
+
+`deploy-models.sh`、`deploy-provider-presets.sh`、`deploy-app-plugin-profile.sh` 与
+`publish-app-capability.sh --publish` 默认同时部署两台服务器：
+
+| SSH 别名 | 官网 | 站点根 |
+|---|---|---|
+| `cosk-site` | `www.cosk.ai` | `/opt/cosk/cosk-site` |
+| `coskai-cn` | `www.coskai.cn` | `/opt/cosk/cosk-site` |
+
+需要应急单站发布时，显式传 `--host`、`--root` 或 `--domain`（或预先设置同名环境变量），
+脚本即只发指定的那一站。`publish-app-capability.sh` 必须使用 `--publish` 才会部署。
 
 ## 元模板（`coskey/models/`）
 
@@ -115,6 +128,10 @@ tools/deploy-app-plugin-profile.sh
 | app（不缓存，立即生效） | `https://www.cosk.ai/data/app/coskey/plugins/app-plugin-profile.json` |
 | 直读（缓存 600s） | `https://www.cosk.ai/data/releases/coskey/plugins/app-plugin-profile.json` |
 
+同目录的插件市场索引 `index.json`（以及后续同目录资源）还由 Nginx 通过
+`/data/coskey/plugins/` 暴露，旧、新官网均映射到 `data/releases/coskey/plugins/`。
+它与上面的 profile 一起由本脚本整目录发布，不需要额外上传。
+
 整目录发布：`coskey/plugins/` 下的文件会一并上线，profile 最后落地。脚本按客户端同一套规则
 自检（兼容旧的扁平 `profiles`）：`schemaVersion` 必须为 1；`platforms` 只认
 `macos` / `windows` / `linux`，各平台用 `platforms.<平台>.profiles` 维护独立版本线；
@@ -193,7 +210,7 @@ tools/publish-app-capability.sh --allow-schema3 --dry-run
 |---|---|---|
 | `GITHUB_REMOTE` / `GITEE_REMOTE` | `origin` / `gitee` | 双平台远端名 |
 | `BRANCH` | `main` | 发布分支 |
-| `SITE_HOST` / `SITE_ROOT` / `DOMAIN` | `cosk-site` / `/opt/cosk/cosk-site` / `www.cosk.ai` | 站点部署目标（脚本里不写地址与账号） |
+| `SITE_HOST` / `SITE_ROOT` / `DOMAIN` | 默认双站；设置任一项后只发单站 | 单站覆盖值：`cosk-site` / `/opt/cosk/cosk-site` / `www.cosk.ai` |
 
 ## 工程注意项
 
