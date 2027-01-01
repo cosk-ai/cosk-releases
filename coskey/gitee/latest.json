@@ -1,20 +1,20 @@
 {
-  "version": "0.14.3",
-  "notes": "Coskey 0.14.3 — 修复 API key 登录识别\n\n- 修复部分 API key 登录用户被误判为“未登录”的问题，不再依赖配置中是否额外标记登录模式\n- ChatGPT.app 检测页改为显示“登录模式”；API key 登录作为正常状态展示，不再出现不必要的告警或切换账号提示\n- ChatGPT 账号登录同样兼容省略登录模式标记的情况，不影响官方模型和订阅能力\n- 建议所有 0.14.2 用户升级。更新后重新打开 Coskey 即可",
-  "pub_date": "2026-11-14T07:20:01Z",
+  "version": "0.15.0",
+  "notes": "Coskey 0.15.0 — 新官网、帮我审批增强与系统目录批量管理\n\n- 「帮我审批」（Guardian）新增独立的审查模型设置：默认跟随会话当前使用的模型，官方模型\n  会话仍沿用 ChatGPT 内置的审查模型；也可以指定某个供应商模型统一审查。Coskey 管理的\n  第三方模型启用「帮我审批」后，审查请求会发往所选模型，不再依赖 ChatGPT 官方审查模型\n  或账号登录\n- 设置页新增「默认权限（仅影响新建会话）」，可选择让新建且未显式选择权限的会话默认使用\n  「帮我审批」；默认仍跟随 ChatGPT，不改变已有会话或当前的只读 / 全权限选择。该功能只在\n  内核支持时启用，旧内核或能力探测失败时保持原行为，修改后需重启 ChatGPT.app\n- 更新 ChatGPT.app 26.1218 的审批配置，并修复 ChatGPT.app 或其配置组件升级后可能继续\n  沿用旧配置的问题。没有匹配的新版本时继续使用上一份可用配置，并在个性化页提示版本\n  不匹配；对匹配的 ChatGPT.app 版本，离线时也保留内置的「帮我审批」配置\n- 模型目录的「系统目录」支持逐行勾选和全选，批量不展示、批量停用与批量恢复官方配置只作用于\n  所选条目；新增「批量修改窗口」，可一次调整所选条目的默认窗口、窗口上限，或两者同时\n  调整。用户目录的编辑、删除操作改为图标按钮\n- 自动更新检查改为在本地每 10 分钟判断一次，距上次检查满 6 小时才联网，频繁重启不会重复\n  请求；手动「检查更新」始终立即执行，自动检查失败会在后续周期重试\n- 官网、帮助与插件文档、更新清单、模型目录、个性化配置及插件市场等在线入口切换到\n  www.coskai.cn。过渡期新旧官网同时提供更新清单，旧版本仍可正常检查更新\n- 系统托盘改用透明底的独立 logo 标记，修复部分环境下托盘图标不显示的问题\n- Windows 个性化启动器会从当前 ChatGPT 安装包读取图标并保存一份 Coskey 本机副本，\n  ChatGPT.app 升级删除旧版本目录后图标不再消失；已有旧快捷方式会在下次打开 Coskey 时\n  自动修复，且只修改 Coskey 自己生成、目标与参数匹配的快捷方式\n\n建议所有 0.14.x 用户升级。现有配置与会话无需手动迁移，「默认权限」缺省为跟随 ChatGPT，\n不会自动改变升级前的审批行为；Windows 用户更新后打开一次 Coskey，旧启动器图标会自动修复。",
+  "pub_date": "2027-01-01T07:14:02Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.14.3/Coskey_0.14.3_aarch64.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUNGMTlCMTFKMWdmaVRML1VoY1B2Wk9LWHpZQ2tkL0NHa0pDRzczMEl6bHFJSS90OFBKWDFIOEdSTzZ1SkpsYU82Rm5ZYU5WRkVjV3ZmM1NtOU50T3dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0NjQwNjM5CWZpbGU6Q29za2V5LmFwcC50YXIuZ3oKaEl2bklMV25xMHZvN054Y3RQZllIVEFhYStuTTNJWmZCQUZLdysyKzN3aC90WDZ4MnB4bGhlK0VrQkI2QXpIRXdnbmNsVGVtaW9OZjk0enpad0toQXc9PQo="
+      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.15.0/Coskey_0.15.0_aarch64.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUxrNEdJV01yWWRuZk4wZjUrdDJYUzVmcjAzNkxDL1Y0Z0tJaGdxUTJaVHZBL2JZK1hCOHNJaG1Fbms4SEZ0Y1k2WVhTUnF6eFNGZ3h1VVBaMzRyZVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzg3NTA2CWZpbGU6Q29za2V5LmFwcC50YXIuZ3oKQkIyY1RWUXQxdVFMRXVGRkFaTXNWL1RnNkZyQlQyUWcxbklQTWdaRGVlRm0yR0hONTZBc05DQ1NZYVlvMzl3NStDOXcrVVQxK2gvV0pTSmVRMVE2QUE9PQo="
     },
     "darwin-x86_64": {
-      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.14.3/Coskey_0.14.3_x64.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUgxS3ZkSlp6RGRXNlNUVS9MY0g5UzhBeW5kajZlMCthYnFNR0o5Z0M0T3N6M1ZXV3JELy9ZTHZZM1ducEdXQjV0eUhnZml0c3hNY21OR0tlMWl4ckFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0NjQwODAxCWZpbGU6Q29za2V5LmFwcC50YXIuZ3oKZ1hVZXlRK2xtZGM5N01Tb3BwbmppbXZXVzkvVU5acFN6blloUjdBS09GWWxJRkRJUW9GUlovVitpZnc0eVAydFhtNXhFdDR6ZGZHSEVLWnpBOTgxQVE9PQo="
+      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.15.0/Coskey_0.15.0_x64.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUY4S3RrVEk0TisyajZsejBRNzNwZmcvR1k1SWgzRGg2eklhdlRDRjNMV2tYMUZQVUVZV3hsenZpZmtjM0FUc0t3eFBZYVZMVkwzQ0tYblFMYWVDeUFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzg3NjQyCWZpbGU6Q29za2V5LmFwcC50YXIuZ3oKZitoOHZ3YzdsS0JPc1VwaTQ0amFRQ3RNTVNUeE1pamYwL3hoSmFNWWNXMWdlanVpT21ZL1FlajYvZDJGMEs4UnN5bnE5SlJaWVNqRVltYUVtZ2FOQ2c9PQo="
     },
     "windows-x86_64": {
-      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.14.3/Coskey_0.14.3_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUdKWlozM2NqS3F3RWtLNDRBVWV4SEpaa3lJRHRkS09XRzI1R0pjRzlZdjF1UUlwS2R4dzNZTjY4NGQvYkx4S3ZmL0JGczZ0U2ROV3lhcGVQZEpVY3dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0NjQwMTg2CWZpbGU6Q29za2V5XzAuMTQuM194NjQtc2V0dXAuZXhlClMzNGJzdU9OelVJeElEUURtK1MxcS96MjVDSlcyTGtiaE5PajFsWEtmYlJ5U0FHSjBqUWZub3FQK2tDS3lzSFVUTHFkT3loKyttd1MzSkpxb2V4WkR3PT0K"
+      "url": "https://gitee.com/cosk-ai/cosk-releases/releases/download/coskey-v0.15.0/Coskey_0.15.0_x64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNDF6TmF0bmR1RUFoNm1lOHpHaVpzcDFmbUtXZ09yU1AwWUx2OGpDTXFqWTZ0TmlnMHd0NGdnQ080YVkrTFFBYklpRnpwc1plcU5OcExtaFdZbnVtUzZ4ZjRaazZPUlFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyNjk2CWZpbGU6Q29za2V5XzAuMTUuMF94NjQtc2V0dXAuZXhlClFESnRyZmpkdmowZzJoTEJ2eEdkTTVGaGVoUkc4QXNtbTZCT0YwTENqMENOeWJvd1dIRHFTazVMUlk4NEdaZFZ4WjhCZGw1aFpkZm1ubFgrWXREQURBPT0K"
     }
   },
-  "min_supported_version": "0.12.0"
+  "min_supported_version": "0.14.0"
 }
